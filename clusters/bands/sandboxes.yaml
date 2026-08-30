@@ -1,0 +1,80 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sandboxes
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sandboxes
+  namespace: sandboxes
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: sandboxes
+  namespace: sandboxes
+rules:
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["*"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: sandboxes
+  namespace: sandboxes
+roleRef:
+  kind: ClusterRole
+  name: sandboxes
+  apiGroup: rbac.authorization.k8s.io
+subjects:
+  - kind: ServiceAccount
+    name: sandboxes
+    namespace: sandboxes
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: github
+  namespace: sandboxes
+spec:
+  itemPath: "vaults/kubernetes/items/github"
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: dockerhub
+  namespace: sandboxes
+spec:
+  itemPath: "vaults/kubernetes/items/dockerhub"
+type: kubernetes.io/dockerconfigjson
+---
+apiVersion: source.toolkit.fluxcd.io/v1beta1
+kind: GitRepository
+metadata:
+  name: sandboxes
+  namespace: sandboxes
+spec:
+  interval: 1m0s
+  secretRef:
+    name: github
+  url: https://github.com/jfreeland/sandboxes.git
+  ref:
+    branch: main
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1beta1
+kind: Kustomization
+metadata:
+  name: sandboxes
+  namespace: sandboxes
+spec:
+  interval: 1m0s
+  path: ./deploy/prod
+  prune: true
+  serviceAccountName: sandboxes
+  sourceRef:
+    kind: GitRepository
+    name: sandboxes
+  targetNamespace: sandboxes
