@@ -23,7 +23,7 @@ Samara is a single-node K3s cluster with the default service CIDR and local-path
 
 A single CronJob owns the model authentication volume. Flux pins the automation image in sandboxes.yaml. Update that override after verifying any new private worker release. The worker needs the recovery entry point.
 
-Catch-up checks run at half-hour boundaries in America/New_York except for the reserved daily window. Each catch-up skips an empty overdue queue and handles at most ten maintenance claims in twenty minutes. This can queue follow-up work. It does not run extra paid searches or publish proposals. A completed claim can mean waiting for evidence or engineering, not resolution.
+Catch-up checks run every ten minutes in America/New_York except for the reserved daily window. Each catch-up skips an empty overdue queue and handles at most three maintenance claims in twenty minutes. This can queue follow-up work. It does not run extra paid searches or publish proposals. A completed claim can mean waiting for evidence or engineering, not resolution.
 
 Check the active run and recovery metrics with:
 

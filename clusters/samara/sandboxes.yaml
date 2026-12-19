@@ -126,13 +126,25 @@ spec:
           value: false
         - op: add
           path: /spec/schedule
-          value: "0,30 * * * *"
+          value: "*/10 * * * *"
         - op: add
           path: /spec/startingDeadlineSeconds
           value: 300
         - op: add
           path: /spec/jobTemplate/spec/template/spec/containers/0/command
-          value: ["node", "--input-type=module", "-e", "import {runScheduled} from \"./automation/src/recovery-worker.mjs\"; await runScheduled({daily:async()=>{}})"]
+          value:
+            - node
+            - --input-type=module
+            - -e
+            - |
+              import {runScheduled} from "./automation/src/recovery-worker.mjs";
+              import {runMaintenanceCommand} from "./automation/src/maintenance-worker.mjs";
+              await runScheduled({
+                daily: async () => {},
+                triage: options => runMaintenanceCommand({
+                  ...options, maxJobs: Math.min(3, options.maxJobs)
+                })
+              });
         - op: add
           path: /spec/jobTemplate/spec/template/spec/containers/0/resources/limits/memory
           value: "3584Mi"
