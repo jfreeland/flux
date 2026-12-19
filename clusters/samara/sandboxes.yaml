@@ -147,4 +147,4 @@ spec:
               });
         - op: add
           path: /spec/jobTemplate/spec/template/spec/containers/0/resources/limits/memory
-          value: "3584Mi"
+          value: "8Gi"
