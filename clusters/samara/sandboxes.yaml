@@ -32,6 +32,9 @@ spec:
   sourceRef:
     kind: GitRepository
     name: sandboxes
+  images:
+    - name: ghcr.io/jfreeland/sandboxes-automation
+      newTag: sha-a0064fcd9554cb63e2c3eb734d681910e74e58fb
   patches:
     - target:
         kind: HelmRelease
@@ -120,7 +123,16 @@ spec:
       patch: |
         - op: add
           path: /spec/suspend
-          value: true
+          value: false
+        - op: add
+          path: /spec/schedule
+          value: "0,30 * * * *"
+        - op: add
+          path: /spec/startingDeadlineSeconds
+          value: 300
+        - op: add
+          path: /spec/jobTemplate/spec/template/spec/containers/0/command
+          value: ["node", "--input-type=module", "-e", "import {runScheduled} from \"./automation/src/recovery-worker.mjs\"; await runScheduled({daily:async()=>{}})"]
         - op: add
           path: /spec/jobTemplate/spec/template/spec/containers/0/resources/limits/memory
-          value: 3Gi
+          value: "3584Mi"

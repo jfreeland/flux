@@ -18,3 +18,20 @@ Samara is a single-node K3s cluster with the default service CIDR and local-path
 - Before restarting bands, coordinate the worker schedule and tunnel replicas. Suspend the old worker before enabling a replacement. A CronJob concurrency policy only works within one cluster. Connectors sharing one tunnel can both receive requests.
 - Local-path storage is tied to this node. Preserve the latest rotating model credentials securely before moving the worker. The initial vault seed may be stale. Avoid deleting the PVC.
 - Revoke per-cluster deploy keys and the service account when retiring this cluster. Coordinate any tunnel token rotation with other replicas.
+
+## Overdue maintenance
+
+A single CronJob owns the model authentication volume. Flux pins the automation image in sandboxes.yaml. Update that override after verifying any new private worker release. The worker needs the recovery entry point.
+
+Catch-up checks run at half-hour boundaries in America/New_York except for the reserved daily window. Each catch-up skips an empty overdue queue and handles at most ten maintenance claims in twenty minutes. This can queue follow-up work. It does not run extra paid searches or publish proposals. A completed claim can mean waiting for evidence or engineering, not resolution.
+
+Check the active run and recovery metrics with:
+
+```sh
+kubectl --context samara -n sandboxes get cronjobs,jobs
+kubectl --context samara -n sandboxes logs job/JOB_NAME -c workers
+```
+
+Use a Git change setting suspend to true to pause future runs. Let the active job finish before moving the persistent volume. Preserve the queue's normal eligibility, cooldown and review checks.
+
+The daily slot is currently disabled pending separate validation and authorization for review and patch execution. The live entry point overrides the daily callback with a no-op.
