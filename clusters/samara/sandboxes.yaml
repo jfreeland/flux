@@ -123,7 +123,7 @@ spec:
       patch: |
         - op: add
           path: /spec/suspend
-          value: false
+          value: true
         - op: add
           path: /spec/schedule
           value: "*/10 * * * *"
