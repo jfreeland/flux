@@ -34,4 +34,4 @@ kubectl --context samara -n sandboxes logs job/JOB_NAME -c workers
 
 Use a Git change setting suspend to true to pause future runs. Let the active job finish before moving the persistent volume. Preserve the queue's normal eligibility, cooldown and review checks.
 
-The daily slot is currently disabled pending separate validation and authorization for review and patch execution. The live entry point overrides the daily callback with a no-op.
+At 10:00 Eastern the daily batch runs maintenance, discovery, audit, review and patch in order, capped at three jobs per stage. The ten-minute schedule also fires at 10:10 and 10:20 inside the recovery worker's daily window. The minute guard skips those two runs to avoid repeating paid research. The normal review and publication gates remain in force.
