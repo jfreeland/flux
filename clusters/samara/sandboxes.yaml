@@ -1,0 +1,126 @@
+# Preserve the ClusterIPs used by the existing remotely managed Cloudflare routes.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sandboxes
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: sandboxes
+  namespace: sandboxes
+spec:
+  interval: 2m
+  ref:
+    branch: main
+  url: ssh://git@github.com/jfreeland/sandboxes.git
+  secretRef:
+    name: git-readonly
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: sandboxes
+  namespace: sandboxes
+spec:
+  interval: 5m
+  retryInterval: 30s
+  timeout: 4m
+  path: ./deploy/prod
+  targetNamespace: sandboxes
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: sandboxes
+  patches:
+    - target:
+        kind: HelmRelease
+      patch: |
+        - op: add
+          path: /apiVersion
+          value: helm.toolkit.fluxcd.io/v2
+    - target:
+        kind: GitRepository
+        name: jf-helm
+      patch: |
+        - op: remove
+          path: /spec/secretRef
+    - target:
+        kind: HelmRelease
+        name: frontend
+      patch: |
+        - op: add
+          path: /spec/postRenderers
+          value:
+            - kustomize:
+                patches:
+                  - target:
+                      kind: Service
+                      name: frontend
+                    patch: |
+                      - op: add
+                        path: /spec/clusterIP
+                        value: 10.43.89.127
+        - op: add
+          path: /spec/values/autoscaling/enabled
+          value: false
+        - op: add
+          path: /spec/values/replicaCount
+          value: 1
+    - target:
+        kind: HelmRelease
+        name: backend
+      patch: |
+        - op: add
+          path: /spec/postRenderers
+          value:
+            - kustomize:
+                patches:
+                  - target:
+                      kind: Service
+                      name: backend
+                    patch: |
+                      - op: add
+                        path: /spec/clusterIP
+                        value: 10.43.4.54
+        - op: add
+          path: /spec/values/autoscaling/enabled
+          value: false
+        - op: add
+          path: /spec/values/replicaCount
+          value: 1
+    - target:
+        kind: Service
+        name: sandboxes-control
+      patch: |
+        - op: add
+          path: /spec/clusterIP
+          value: 10.43.204.153
+    - target:
+        kind: StorageClass
+      patch: |
+        apiVersion: storage.k8s.io/v1
+        kind: StorageClass
+        metadata:
+          name: sandboxes-auth
+        $patch: delete
+    - target:
+        kind: PersistentVolumeClaim
+        name: sandboxes-model-auth
+      patch: |
+        - op: add
+          path: /spec/storageClassName
+          value: local-path
+        - op: add
+          path: /metadata/annotations
+          value:
+            kustomize.toolkit.fluxcd.io/prune: disabled
+    - target:
+        kind: CronJob
+      patch: |
+        - op: add
+          path: /spec/suspend
+          value: true
+        - op: add
+          path: /spec/jobTemplate/spec/template/spec/containers/0/resources/limits/memory
+          value: 3Gi

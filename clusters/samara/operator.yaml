@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: 1password
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: onepassword
+  namespace: flux-system
+spec:
+  interval: 1h
+  url: https://1password.github.io/connect-helm-charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: onepassword
+  namespace: flux-system
+spec:
+  interval: 15m
+  targetNamespace: 1password
+  releaseName: onepassword
+  chart:
+    spec:
+      chart: connect
+      version: 2.4.4
+      sourceRef:
+        kind: HelmRepository
+        name: onepassword
+  values:
+    connect:
+      create: false
+    operator:
+      create: true
+      authMethod: service-account
+      watchNamespace: [sandboxes, changies, prepare, ctic]
