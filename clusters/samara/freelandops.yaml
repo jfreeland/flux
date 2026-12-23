@@ -31,7 +31,7 @@ data:
       <style>
         :root { --ink: #1a1814; --muted: #6e675f; --paper: #f3efe6; --line: #d9d1c3; --copper: #8c4a32; }
         * { box-sizing: border-box; }
-        html { background: var(--paper); color: var(--ink); }
+        html { color-scheme: light; background: var(--paper); color: var(--ink); }
         body { margin: 0; font: 18px/1.55 "Iowan Old Style", Palatino, Georgia, serif; }
         a { color: inherit; }
         a:hover { color: var(--copper); }
@@ -46,7 +46,7 @@ data:
         }
         h1 {
           font-weight: 500; font-size: clamp(2.5rem, 6vw, 4.6rem); line-height: 1.02;
-          letter-spacing: -0.03em; margin: 2.4rem 0 1rem; max-width: 14ch;
+          letter-spacing: -0.03em; margin: 2.4rem 0 1rem; max-width: 12em;
         }
         .lead { max-width: 38rem; font-size: 1.25rem; margin: 0 0 3.2rem; }
         ol { list-style: none; margin: 0; padding: 0; }
@@ -76,8 +76,8 @@ data:
           <span>Freeland Ops</span>
           <span>Miami</span>
         </header>
-        <h1>Infrastructure work that needs a person.</h1>
-        <p class="lead">I take a defined piece of work. On site in the Miami area when the gear is here. Remote when the work is the system around it.</p>
+        <h1>Infrastructure work<br>that needs a person.</h1>
+        <p class="lead">I take a defined piece of work. On site in Miami when someone has to stand in front of the gear. Remote when the problem is the plant, the plan, or the path between them.</p>
         <ol>
           <li>
             <span class="num">01</span>
@@ -90,7 +90,7 @@ data:
             <span class="num">02</span>
             <div>
               <strong>Remote engineering</strong>
-              <p>A network, a cluster, a capacity question, a path that is broken. I scope it, do it, and hand it back. Not a standing team, and not a cloud-cost practice.</p>
+              <p>A circuit that will not turn up. A room out of power, space, or fiber. A capacity plan that does not match what is built. The path from a forecast to gear in the ground. I scope it, drive it, and hand it to the people who run it. Not a standing team, and not a cloud-cost practice.</p>
             </div>
           </li>
           <li>
