@@ -10,3 +10,14 @@ resources:
   - reserved.yaml
   - tunnel.yaml
   - freelandops.yaml
+configMapGenerator:
+  - name: freelandops-public
+    namespace: freelandops
+    files:
+      - freelandops/index.html
+      - freelandops/favicon.svg
+      - freelandops/favicon.ico
+      - freelandops/rack.svg
+      - freelandops/robots.txt
+      - freelandops/sitemap.xml
+      - freelandops/preview.png

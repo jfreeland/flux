@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Freeland Ops | Cloud &amp; Data Center Consulting in Miami</title>
+  <meta name="description" content="Remote SRE, Kubernetes, FinOps and capacity planning with Joey Freeland. Scheduled on-site Smart Hands for Miami data centers, from fiber tracing to hardware swaps.">
+  <link rel="canonical" href="https://freelandops.com/">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://freelandops.com/">
+  <meta property="og:title" content="Freeland Ops | Infrastructure Consulting">
+  <meta property="og:description" content="Cloud reliability, cost and capacity planning. Remote engineering and on-site Smart Hands in Miami.">
+  <meta property="og:image" content="https://freelandops.com/preview.png">
+  <meta property="og:image:alt" content="Freeland Ops — infrastructure consulting">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Freeland Ops",
+      "url": "https://freelandops.com/",
+      "email": "joey@free.land",
+      "founder": {"@type":"Person","name":"Joey Freeland"},
+      "location": {"@type":"Place","name":"Miami, Florida"},
+      "knowsAbout": ["Site reliability engineering","Kubernetes","FinOps","Capacity planning","Network engineering","Data center infrastructure"],
+      "makesOffer": {
+        "@type":"Offer",
+        "itemOffered":{"@type":"Service","name":"On-site data center Smart Hands","areaServed":"Miami metropolitan area"}
+      }
+    }
+  </script>
+  <style>
+    :root { color-scheme:only light; --ink:#101d37; --blue:#174ee8; --body:#465571; --rule:#d8e1ef; }
+    * { box-sizing:border-box }
+    body { margin:0; font:16px/1.55 "Helvetica Neue",Arial,sans-serif; color:var(--ink); background:white }
+    a { color:inherit; text-underline-offset:4px }
+    a:hover { color:var(--blue) }
+    :focus-visible { outline:3px solid #e37912; outline-offset:5px }
+    .wrap { width:min(1160px,88%); margin:auto }
+    header,.actions,nav,.brand,.button,footer { display:flex; align-items:center }
+    header,footer { justify-content:space-between; padding:20px 0 }
+    .brand { gap:11px; font-size:23px; letter-spacing:-1px; font-weight:bold }
+    nav { gap:36px; font-size:15px; font-weight:600 }
+    nav a,.button { text-decoration:none }
+    .button { gap:20px; justify-content:center; background:var(--blue); color:white; border-radius:7px; padding:14px 22px; font-weight:bold }
+    .button:hover { background:#103bb2; color:white }
+    nav .button { padding:10px 17px; background:var(--ink); gap:12px }
+    .button svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2 }
+    .hero { background:#f4f8ff; border-block:1px solid var(--rule) }
+    .hero .wrap { display:grid; grid-template-columns:53% 47%; align-items:center; padding:38px 0 }
+    .art { width:106%; margin-left:-3%; height:auto }
+    .label { color:var(--blue); font:bold 12px/1.5 ui-monospace,monospace; letter-spacing:1.5px; text-transform:uppercase; display:flex; gap:12px; align-items:center }
+    .label:before { content:""; width:30px; height:2px; background:currentColor }
+    h1,h2,h3,p { margin:0 }
+    h1 { font-size:clamp(48px,6.15vw,82px); line-height:.99; letter-spacing:-.065em; margin:22px 0 }
+    h1 span { color:var(--blue) }
+    p { color:var(--body); text-wrap:pretty }
+    .hero p { font-size:clamp(18px,1.55vw,21px); max-width:27em; line-height:1.5 }
+    .actions { margin-top:30px; gap:24px; flex-wrap:wrap }
+    .actions a+a { font-weight:500; text-decoration-color:#93a5c5 }
+    #services,.about { padding:46px 0 }
+    h2 { font-size:clamp(32px,3vw,42px); letter-spacing:-.05em; line-height:1.1 }
+    .grid { margin-top:32px; display:grid; grid-template-columns:repeat(3,1fr); gap:32px 44px }
+    article { border-top:1px solid var(--rule); padding-top:24px }
+    article svg { stroke:var(--blue); stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; fill:none; width:31px; height:31px }
+    h3 { font-size:21px; letter-spacing:-.035em; margin:10px 0 8px; line-height:1.2 }
+    .about { background:#f4f8ff }
+    .about .wrap { display:grid; grid-template-columns:1fr 1fr; gap:9% }
+    .about p { margin:16px 0; font-size:18px }
+    .about a { font-weight:bold; color:var(--blue); font-size:20px }
+    footer { font-size:14px; color:var(--body) }
+    @media(max-width:960px) {
+      .grid { grid-template-columns:1fr 1fr }
+      .actions { gap:16px }
+      .button { gap:12px; padding:13px 17px }
+    }
+    @media(max-width:760px) {
+      .hero .wrap,.about .wrap { display:block }
+      .hero .wrap { padding:42px 0 16px }
+      .art { display:block; width:min(92%,340px); margin:18px auto 0 }
+      h1 { font-size:clamp(38px,11.3vw,66px); margin:16px 0 }
+      nav a:not(.button) { display:none }
+      nav .button { padding:10px 13px; gap:7px }
+      header { padding:14px 0 }
+      .brand { font-size:20px; gap:8px }
+      .brand img { width:30px; height:30px }
+      .actions { margin-top:23px; font-size:15px }
+      #services,.about { padding:38px 0 }
+      #contact { margin-top:36px }
+      .label { font-size:11px }
+    }
+    @media(max-width:580px) {
+      .grid { grid-template-columns:1fr; gap:22px; margin-top:22px }
+      article { padding:20px 0 0 43px; position:relative }
+      article svg { position:absolute; left:0; width:26px; height:26px }
+      h3 { margin-top:0 }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="brand"><img src="/favicon.svg" alt="" width="36" height="36">Freeland Ops</div>
+    <nav aria-label="Main">
+      <a href="#services">Services</a>
+      <a href="#about">About</a>
+      <a class="button" href="#contact">Contact <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-6-6 6 6-6 6"/></svg></a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <div class="label">Miami, FL &nbsp;/&nbsp; Remote &amp; on-site</div>
+          <h1>Infrastructure<br>consulting<span>.</span></h1>
+          <p>I help teams resolve production incidents, run Kubernetes reliably and control cloud costs. I also plan network capacity and provide on-site Smart Hands in Miami data centers.</p>
+          <div class="actions">
+            <a class="button" href="mailto:joey@free.land?subject=Freeland%20Ops%20project">Discuss a project <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
+            <a href="mailto:joey@free.land">joey@free.land</a>
+          </div>
+        </div>
+        <img class="art" src="/rack.svg" alt="" width="560" height="440">
+      </div>
+    </section>
+    <section id="services" class="wrap">
+      <h2>Services</h2>
+      <div class="grid">
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>
+          <h3>Site reliability engineering</h3>
+          <p>Trace recurring incidents to their cause, fix the failure and tune alerts so your team can catch it earlier.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>
+          <h3>Kubernetes</h3>
+          <p>Diagnose failed deployments, evicted pods and scaling problems. Test changes against real workload demand.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 16v-4m6 4V7m6 9V3"/></svg>
+          <h3>Cloud costs &amp; FinOps</h3>
+          <p>Map the cloud bill to teams and services. Separate growth from waste and rank savings by impact and risk.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h20M3 15l6-6 4 4 8-9m-6 0h6v6"/></svg>
+          <h3>Capacity planning</h3>
+          <p>Forecast when compute, storage, power or rack space will run out. Build a purchase schedule around lead times and budget.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v6H9zM2 16h6v6H2zm14 0h6v6h-6zM12 8v4m-7 4v-4h14v4"/></svg>
+          <h3>Network engineering</h3>
+          <p>Plan fiber routes, coordinate carriers and troubleshoot circuit turn-ups. Verify connectivity before handoff to operations.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h1m-1 11h1m6-11h5m-5 11h5"/></svg>
+          <h3>Miami Smart Hands</h3>
+          <p>Schedule a data center visit to rack equipment, trace cables or swap optics. Get a record of the work and test results.</p>
+        </article>
+      </div>
+    </section>
+    <div class="about">
+      <div class="wrap">
+        <section id="about">
+          <h2>About Joey Freeland</h2>
+          <p>I started on the data center floor and went on to lead backbone deployments across Asia. Since then I’ve run Kubernetes workloads for live video, investigated production outages and managed cloud budgets across providers.</p>
+        </section>
+        <section id="contact">
+          <h2>Discuss a project</h2>
+          <p>Email me the problem, your timeline and the site location if you need a visit. We’ll agree on scope, cost and deliverables before work begins.</p>
+          <a href="mailto:joey@free.land">joey@free.land</a>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap"><strong>Freeland Ops</strong> Miami, Florida</footer>
+</body>
+</html>
