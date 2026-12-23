@@ -9,3 +9,4 @@ resources:
   - sandboxes.yaml
   - reserved.yaml
   - tunnel.yaml
+  - freelandops.yaml

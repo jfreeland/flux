@@ -1,0 +1,125 @@
+# Origin for the remotely managed tunnel route. The Ingress does not publish DNS.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: freelandops
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: site
+  namespace: freelandops
+data:
+  default.conf: |
+    server {
+      listen 8080;
+      server_name freelandops.com www.freelandops.com;
+      root /usr/share/nginx/html;
+      location / {
+        try_files $uri /index.html;
+      }
+    }
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+    <meta charset="utf-8">
+    <title>Freeland Ops</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body { font: 18px/1.5 system-ui, sans-serif; max-width: 36rem; margin: 4rem auto; padding: 0 1rem; }
+      a { color: inherit; }
+    </style>
+    <h1>Freeland Ops</h1>
+    <p>Infrastructure work, on site and remote.</p>
+    <p><a href="mailto:joey@free.land">joey@free.land</a></p>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: freelandops
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: web
+          image: nginxinc/nginx-unprivileged:1.27-alpine
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 101
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: site
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+            - name: site
+              mountPath: /usr/share/nginx/html/index.html
+              subPath: index.html
+      volumes:
+        - name: site
+          configMap:
+            name: site
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: freelandops
+spec:
+  clusterIP: 10.43.47.80
+  selector:
+    app: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+  namespace: freelandops
+spec:
+  ingressClassName: cloudflare-tunnel
+  rules:
+    - host: freelandops.com
+      http:
+        paths:
+          - path: /(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80
+    - host: www.freelandops.com
+      http:
+        paths:
+          - path: /(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80
