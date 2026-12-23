@@ -77,7 +77,7 @@ data:
           <span>Miami</span>
         </header>
         <h1>Infrastructure work<br>that needs a person.</h1>
-        <p class="lead">I take a defined piece of work. On site in Miami when someone has to stand in front of the gear. Remote when the problem is the plant, the plan, or the path between them.</p>
+        <p class="lead">I take a defined piece of work. On site in Miami when someone has to stand in front of the gear. Remote for the systems and the spend: SRE, Kubernetes, and FinOps, and the plant and capacity plan behind them.</p>
         <ol>
           <li>
             <span class="num">01</span>
@@ -89,8 +89,8 @@ data:
           <li>
             <span class="num">02</span>
             <div>
-              <strong>Remote engineering</strong>
-              <p>A circuit that will not turn up. A room out of power, space, or fiber. A capacity plan that does not match what is built. The path from a forecast to gear in the ground. I scope it, drive it, and hand it to the people who run it. Not a standing team, and not a cloud-cost practice.</p>
+              <strong>SRE, Kubernetes, and FinOps</strong>
+              <p>A cluster that will not stay up. Spend or utilization nobody trusts. A capacity plan that does not match what is running, or what is built: power, space, fiber, a circuit that will not turn up. I scope it, do it, and hand it back. Not a standing team.</p>
             </div>
           </li>
           <li>
