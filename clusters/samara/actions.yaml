@@ -22,6 +22,14 @@ spec:
   itemPath: vaults/kubernetes/items/sandboxes-ghcr
 type: kubernetes.io/dockerconfigjson
 ---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: runner-auth
+  namespace: arc-mldegrees
+spec:
+  itemPath: vaults/kubernetes/items/samara-ml-research
+---
 # The listener runs with the controller. Only ephemeral job pods run here.
 apiVersion: v1
 kind: ResourceQuota

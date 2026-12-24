@@ -28,7 +28,7 @@ The runner shares the production kernel. Restricted pods, namespace quotas and n
 
 Create a fine-grained token limited to the target repository with Administration read/write. Store it as `github_token` in the operator's vault, sync as Secret `runner-auth` in arc-mldegrees, and verify the key names without printing the values. Resume the scale set in Git only after that Secret exists. Run the manual smoke workflow before enabling research. Check `kubectl --context samara -n arc-mldegrees get autoscalingrunnersets,pods` for a return to zero. Rotate the token before expiry and recheck the listener.
 
-To roll back, clear the research opt-in variable in the application repository first. Let any active job finish and save its encrypted checkpoint. If a job is still queued, cancel and dispatch a fresh run on main. Set both runner counts to zero in Git to drain. Suspending a HelmRelease alone leaves its installed resources running. Remove the scale set while the controller and registration credential still exist, then remove its Secret reference, controller and namespaces in that order.
+To roll back, clear `SAMARA_RESEARCH` in the application repository first. Let any active job finish and save its encrypted checkpoint. If a job is still queued, cancel and dispatch a fresh run on main. Set both runner counts to zero in Git to drain. Suspending a HelmRelease alone leaves its installed resources running. Remove the scale set while the controller and registration credential still exist, then remove its Secret reference, controller and namespaces in that order.
 
 ## Overdue maintenance
 
