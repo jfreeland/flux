@@ -30,6 +30,20 @@ Create a fine-grained token limited to the target repository with Administration
 
 To roll back, clear `SAMARA_RESEARCH` in the application repository first. Let any active job finish and save its encrypted checkpoint. If a job is still queued, cancel and dispatch a fresh run on main. Set both runner counts to zero in Git to drain. Suspending a HelmRelease alone leaves its installed resources running. Remove the scale set while the controller and registration credential still exist, then remove its Secret reference, controller and namespaces in that order.
 
+### Verify the research rollout
+
+From the repository root, use Bash, `jq`, `kubectl` with the `samara` context and `gh` with read access to the repository's Actions runs, variables and runners:
+
+```sh
+scripts/check-research-runner.sh
+```
+
+The script checks ARC, the two OnePasswordItem `Ready` conditions, sandbox availability and `SAMARA_RESEARCH`. If a worker pod exists, it checks resource limits and security settings. Cleanup is pending while a pod, ephemeral runner or GitHub registration remains. A missing `Ready` condition leaves the item refresh unverified.
+
+For each workflow it checks the **first scheduled run on main** since `2026-12-24T14:15:00Z`. It prints the run link and reports session restore, research, health checks, final session save and GitHub-hosted publication separately. It checks artifact metadata for nonempty evidence (30 days) and the encrypted checkpoint (90 days). It cannot verify artifact contents. It makes read-only requests and never reads Secrets, retrieves logs or downloads artifacts.
+
+Exit codes: `0` all checks passed; `1` a problem or unreadable resource; `2` pending checks or expired evidence with no other problem. A delayed or unfinished run is pending. Let it finish on schedule.
+
 ## Overdue maintenance
 
 A single CronJob owns the model authentication volume. Flux pins the automation image in sandboxes.yaml. Update that override after verifying any new private worker release. The worker needs the recovery entry point.
