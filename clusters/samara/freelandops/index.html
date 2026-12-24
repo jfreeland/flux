@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Freeland Ops | Cloud &amp; Data Center Consulting in Miami</title>
-  <meta name="description" content="SRE, Kubernetes, FinOps and capacity planning with Joey Freeland. Scheduled Remote Hands and Smart Hands in Miami data centers for fiber tracing and hardware swaps.">
+  <meta name="description" content="Capacity planning, cloud renewal reviews and infrastructure unit economics with Joey Freeland. Hands-on SRE, Kubernetes and Miami Remote Hands and Smart Hands.">
   <link rel="canonical" href="https://freelandops.com/">
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://freelandops.com/">
   <meta property="og:title" content="Freeland Ops | Infrastructure Consulting">
-  <meta property="og:description" content="Cloud reliability, cost and capacity planning. Scheduled Remote Hands and Smart Hands in Miami data centers.">
+  <meta property="og:description" content="Decide what capacity to buy and which vendor terms to renew. Get hands-on help with Kubernetes, production reliability and Miami data center work.">
   <meta property="og:image" content="https://freelandops.com/preview.png">
   <meta property="og:image:alt" content="Freeland Ops — infrastructure consulting">
   <meta name="twitter:card" content="summary_large_image">
@@ -24,7 +24,7 @@
       "email": "joey@free.land",
       "founder": {"@type":"Person","name":"Joey Freeland"},
       "location": {"@type":"Place","name":"Miami, Florida"},
-      "knowsAbout": ["Site reliability engineering","Kubernetes","FinOps","Capacity planning","Network engineering","Data center infrastructure"],
+      "knowsAbout": ["Capacity planning","Infrastructure vendor evaluation","Cloud renewal reviews","Infrastructure unit economics","FinOps","Site reliability engineering","Kubernetes","Network engineering","Data center infrastructure"],
       "makesOffer": {
         "@type":"Offer",
         "itemOffered":{"@type":"Service","name":"Data center Remote Hands and Smart Hands","areaServed":"Miami metropolitan area"}
@@ -63,6 +63,8 @@
     #services,.about { padding:46px 0 }
     h2 { font-size:clamp(32px,3vw,42px); letter-spacing:-.05em; line-height:1.1 }
     .grid { margin-top:32px; display:grid; grid-template-columns:repeat(3,1fr); gap:32px 44px }
+    .grid + h2 { margin-top:46px }
+    .delivery { grid-template-columns:1fr 1fr }
     article { border-top:1px solid var(--rule); padding-top:24px }
     article svg { stroke:var(--blue); stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; fill:none; width:31px; height:31px }
     h3 { font-size:21px; letter-spacing:-.035em; margin:10px 0 8px; line-height:1.2 }
@@ -72,7 +74,7 @@
     .about a { font-weight:bold; color:var(--blue); font-size:20px }
     footer { font-size:14px; color:var(--body) }
     @media(max-width:960px) {
-      .grid { grid-template-columns:1fr 1fr }
+      .grid:not(.delivery) { grid-template-columns:1fr }
       .actions { gap:16px }
       .button { gap:12px; padding:13px 17px }
     }
@@ -114,7 +116,7 @@
         <div>
           <div class="label">Miami, FL &nbsp;/&nbsp; Remote &amp; on-site</div>
           <h1>Infrastructure<br>consulting<span>.</span></h1>
-          <p>I help teams resolve production incidents, run Kubernetes reliably and control cloud costs. I also plan network capacity and provide Remote Hands and Smart Hands in Miami data centers.</p>
+          <p>I help teams plan capacity, evaluate vendor renewals and measure cost per customer. I also troubleshoot Kubernetes and provide Remote Hands and Smart Hands in Miami data centers.</p>
           <div class="actions">
             <!--email_off-->
             <a class="button" href="mailto:joey@free.land?subject=Freeland%20Ops%20project">Discuss a project <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
@@ -126,32 +128,40 @@
       </div>
     </section>
     <section id="services" class="wrap">
-      <h2>Services</h2>
+      <h2>Capacity and purchasing decisions</h2>
       <div class="grid">
         <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h20M3 15l6-6 4 4 8-9m-6 0h6v6"/></svg>
+          <h3>Capacity planning</h3>
+          <p>I compare demand forecasts with available compute, storage, bandwidth and rack power. Your purchase plan shows what to order and when, accounting for delivery times and room for failover.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M12 9v11m-6-6 1 1 2-3m6 2h3m-3 3h3"/></svg>
+          <h3>Vendor selection &amp; renewals</h3>
+          <p>I compare competing cloud or carrier offers against your usage and forecast. You get a side-by-side review with my recommendation on what to commit to, what to keep flexible and which terms to challenge.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 16v-4m6 4V7m6 9V3"/></svg>
+          <h3>FinOps &amp; infrastructure unit economics</h3>
+          <p>I map cloud costs to customers or workloads. You get a reusable model that shows whether your bill grew because you served more requests or because each request cost more.</p>
+        </article>
+      </div>
+      <h2>Hands-on engineering and deployment</h2>
+      <div class="grid delivery">
+        <article>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>
-          <h3>Site reliability engineering</h3>
-          <p>Trace recurring incidents to their cause, fix the failure and tune alerts so your team can catch it earlier.</p>
+          <h3>Site reliability engineering (SRE)</h3>
+          <p>I trace recurring incidents, test a fix and tune alerts. Your team gets a runbook with the failure symptoms, recovery steps and checks to confirm the service is healthy.</p>
         </article>
         <article>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>
           <h3>Kubernetes</h3>
-          <p>Diagnose failed deployments, evicted pods and scaling problems. Test changes against real workload demand.</p>
-        </article>
-        <article>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 16v-4m6 4V7m6 9V3"/></svg>
-          <h3>Cloud costs &amp; FinOps</h3>
-          <p>Map the cloud bill to teams and services. Separate growth from waste and rank savings by impact and risk.</p>
-        </article>
-        <article>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h20M3 15l6-6 4 4 8-9m-6 0h6v6"/></svg>
-          <h3>Capacity planning</h3>
-          <p>Forecast when compute, storage, power or rack space will run out. Build a purchase schedule around lead times and budget.</p>
+          <p>I diagnose failed deployments, pod evictions and scaling problems. You get configuration changes tested against workload demand, with rollout and rollback steps.</p>
         </article>
         <article>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v6H9zM2 16h6v6H2zm14 0h6v6h-6zM12 8v4m-7 4v-4h14v4"/></svg>
           <h3>Network engineering</h3>
-          <p>Plan fiber routes, coordinate carriers and troubleshoot circuit turn-ups. Verify connectivity before handoff to operations.</p>
+          <p>I plan fiber routes, coordinate carriers and troubleshoot circuit turn-ups. I verify connectivity and hand over the port assignments and test results.</p>
         </article>
         <article>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h1m-1 11h1m6-11h5m-5 11h5"/></svg>
@@ -168,7 +178,7 @@
         </section>
         <section id="contact">
           <h2>Discuss a project</h2>
-          <p>Email me the problem, your timeline and the site location if you need a visit. We’ll agree on scope, cost and deliverables before work begins.</p>
+          <p>Email me the decision or technical problem and your deadline. For a Miami visit, include the facility and preferred time window. We’ll agree on scope, cost and deliverables before work begins.</p>
           <!--email_off--><a href="mailto:joey@free.land">joey@free.land</a><!--/email_off-->
         </section>
       </div>
