@@ -18,6 +18,7 @@ Samara is a single-node K3s cluster with the default service CIDR and local-path
 - Before restarting bands, coordinate the worker schedule and tunnel replicas. Suspend the old worker before enabling a replacement. A CronJob concurrency policy only works within one cluster. Connectors sharing one tunnel can both receive requests.
 - Local-path storage is tied to this node. Preserve the latest rotating model credentials securely before moving the worker. The initial vault seed may be stale. Avoid deleting the PVC.
 - Revoke per-cluster deploy keys and the service account when retiring this cluster. Coordinate any tunnel token rotation with other replicas.
+- Allow up to an hour for routine secret rotation. Verify the operator has reconciled the new item version before revoking the old credential. Rate limiting can delay refresh further.
 
 ## GitHub Actions
 
