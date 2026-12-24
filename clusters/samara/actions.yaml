@@ -161,8 +161,6 @@ metadata:
   name: ml-research
   namespace: flux-system
 spec:
-  # Resume only after the operator has synced runner-auth.
-  suspend: true
   interval: 15m
   targetNamespace: arc-mldegrees
   releaseName: ml-research
