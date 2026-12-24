@@ -34,4 +34,4 @@ spec:
     operator:
       create: true
       authMethod: service-account
-      watchNamespace: [sandboxes, changies, prepare, ctic]
+      watchNamespace: [sandboxes, changies, prepare, ctic, arc-mldegrees]

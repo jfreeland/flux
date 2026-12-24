@@ -1,0 +1,210 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: arc-system
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: arc-mldegrees
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+# Existing account-level read:packages credential. Only the kubelet uses it.
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: ghcr
+  namespace: arc-mldegrees
+spec:
+  itemPath: vaults/kubernetes/items/sandboxes-ghcr
+type: kubernetes.io/dockerconfigjson
+---
+# The listener runs with the controller. Only ephemeral job pods run here.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: research
+  namespace: arc-mldegrees
+spec:
+  hard:
+    pods: "1"
+    limits.cpu: "1"
+    limits.memory: 3Gi
+    limits.ephemeral-storage: 4Gi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: public-web
+  namespace: arc-mldegrees
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 0.0.0.0/8
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 127.0.0.0/8
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.0.0.0/24
+              - 192.0.2.0/24
+              - 192.168.0.0/16
+              - 198.18.0.0/15
+              - 198.51.100.0/24
+              - 203.0.113.0/24
+              - 224.0.0.0/3
+      ports:
+        - {protocol: TCP, port: 80}
+        - {protocol: TCP, port: 443}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-ingress
+  namespace: arc-system
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: arc-controller
+  namespace: flux-system
+spec:
+  interval: 12h
+  url: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller
+  ref:
+    # 0.15.1
+    digest: sha256:c2497a6dedaaa723322abfe9ea2f5a81b9b8fbb90b38e45d7835b6c7629a3aae
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: arc-controller
+  namespace: flux-system
+spec:
+  interval: 15m
+  targetNamespace: arc-system
+  releaseName: arc
+  chartRef:
+    kind: OCIRepository
+    name: arc-controller
+  install:
+    crds: Create
+  values:
+    flags:
+      watchSingleNamespace: arc-mldegrees
+      logLevel: info
+    serviceAccount:
+      name: arc-manager
+    image:
+      tag: 0.15.1@sha256:afaf559dbe5fae5975fc2a0669a044c352b62bf3c0cefaee0a7dc97cd0ac4186
+    podSecurityContext:
+      runAsNonRoot: true
+      seccompProfile: {type: RuntimeDefault}
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: [ALL]
+    resources:
+      requests: {cpu: 30m, memory: 100Mi, ephemeral-storage: 16Mi}
+      limits: {cpu: 300m, memory: 384Mi, ephemeral-storage: 256Mi}
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: arc-scale-set
+  namespace: flux-system
+spec:
+  interval: 12h
+  url: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set
+  ref:
+    # 0.15.1
+    digest: sha256:2ae7e43db61047aa3c4182e73c8f58ace35e796fa07d41b64fb3c39e81e1f365
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ml-research
+  namespace: flux-system
+spec:
+  # Resume only after the operator has synced runner-auth.
+  suspend: true
+  interval: 15m
+  targetNamespace: arc-mldegrees
+  releaseName: ml-research
+  dependsOn:
+    - name: arc-controller
+    - name: onepassword
+  chartRef:
+    kind: OCIRepository
+    name: arc-scale-set
+  values:
+    githubConfigUrl: https://github.com/jfreeland/mldegrees
+    githubConfigSecret: runner-auth
+    controllerServiceAccount:
+      name: arc-manager
+      namespace: arc-system
+    minRunners: 0
+    maxRunners: 1
+    listenerTemplate:
+      spec:
+        securityContext:
+          runAsNonRoot: true
+          seccompProfile: {type: RuntimeDefault}
+        containers:
+          - name: listener
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: [ALL]
+            resources:
+              requests: {cpu: 15m, memory: 48Mi, ephemeral-storage: 16Mi}
+              limits: {cpu: 150m, memory: 192Mi, ephemeral-storage: 128Mi}
+    template:
+      spec:
+        automountServiceAccountToken: false
+        enableServiceLinks: false
+        imagePullSecrets:
+          - name: ghcr
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          seccompProfile: {type: RuntimeDefault}
+        containers:
+          - name: runner
+            image: ghcr.io/jfreeland/samara-research@sha256:0741dae58e737df25fe991198c9ab82d4e30961779d9b5d1d2210518113880f9
+            command: ["/home/runner/run.sh"]
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: [ALL]
+            resources:
+              requests: {cpu: 250m, memory: 512Mi, ephemeral-storage: 1Gi}
+              limits: {cpu: "1", memory: 3Gi, ephemeral-storage: 4Gi}

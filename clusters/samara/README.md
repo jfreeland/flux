@@ -19,6 +19,16 @@ Samara is a single-node K3s cluster with the default service CIDR and local-path
 - Local-path storage is tied to this node. Preserve the latest rotating model credentials securely before moving the worker. The initial vault seed may be stale. Avoid deleting the PVC.
 - Revoke per-cluster deploy keys and the service account when retiring this cluster. Coordinate any tunnel token rotation with other replicas.
 
+## GitHub Actions
+
+`actions.yaml` pins ARC 0.15.1 and watches one runner namespace. The controller and listener live in arc-system. The private repository gets at most one ephemeral runner, with no idle capacity. Only trusted main-branch research may opt in. Keep forks disabled and check repository write access before granting access to another collaborator. Anyone able to change workflows can target the runner by name. Keep deployments, pull requests and Docker jobs on GitHub.
+
+The runner shares the production kernel. Restricted pods, namespace quotas and network policy reduce risk. Kubernetes policy alone cannot guarantee isolation from the local node. Never mount the Docker socket, host paths, production volumes, registry credentials or the registration token in a job. The operator supplies the kubelet's read-only registry Secret. Build `images/research-runner` on amd64 using rootless Podman, push to the private package and update its digest here. Refresh the runner within GitHub's supported update window. Review ARC CRD changes before upgrading the charts.
+
+Create a fine-grained token limited to the target repository with Administration read/write. Store it as `github_token` in the operator's vault, sync as Secret `runner-auth` in arc-mldegrees, and verify the key names without printing the values. Resume the scale set in Git only after that Secret exists. Run the manual smoke workflow before enabling research. Check `kubectl --context samara -n arc-mldegrees get autoscalingrunnersets,pods` for a return to zero. Rotate the token before expiry and recheck the listener.
+
+To roll back, clear the research opt-in variable in the application repository first. Let any active job finish and save its encrypted checkpoint. If a job is still queued, cancel and dispatch a fresh run on main. Set both runner counts to zero in Git to drain. Suspending a HelmRelease alone leaves its installed resources running. Remove the scale set while the controller and registration credential still exist, then remove its Secret reference, controller and namespaces in that order.
+
 ## Overdue maintenance
 
 A single CronJob owns the model authentication volume. Flux pins the automation image in sandboxes.yaml. Update that override after verifying any new private worker release. The worker needs the recovery entry point.

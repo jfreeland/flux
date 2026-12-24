@@ -5,6 +5,7 @@ resources:
   - flux-system/sync.yaml
   - namespaces.yaml
   - operator.yaml
+  - actions.yaml
   - changies.yaml
   - sandboxes.yaml
   - reserved.yaml
