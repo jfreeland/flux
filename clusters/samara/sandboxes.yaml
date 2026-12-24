@@ -34,7 +34,7 @@ spec:
     name: sandboxes
   images:
     - name: ghcr.io/jfreeland/sandboxes-automation
-      newTag: sha-bc29d4372d7f54ddc1c2cd82450404adf3c10a7f
+      newTag: sha-ddf2013dcab2d79593d283bd9c750177b92207c8
   patches:
     - target:
         kind: HelmRelease
@@ -134,22 +134,7 @@ spec:
           path: /spec/jobTemplate/spec/template/spec/containers/0/command
           value:
             - node
-            - --input-type=module
-            - -e
-            - |
-              import {runScheduled} from "./automation/src/recovery-worker.mjs";
-              import {runMaintenanceCommand} from "./automation/src/maintenance-worker.mjs";
-              import {runBatch} from "./automation/src/batch-worker.mjs";
-              const now = new Date();
-              await runScheduled({
-                now,
-                daily: async () => {
-                  if (now.getUTCMinutes() < 10) await runBatch();
-                },
-                triage: options => runMaintenanceCommand({
-                  ...options, maxJobs: Math.min(3, options.maxJobs)
-                })
-              });
+            - automation/src/recovery-worker.mjs
         - op: add
           path: /spec/jobTemplate/spec/template/spec/containers/0/resources/limits/memory
           value: "8Gi"
