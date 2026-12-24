@@ -19,13 +19,15 @@
       analytics_storage: 'granted', ad_storage: 'denied',
       ad_user_data: 'denied', ad_personalization: 'denied'
     });
-    tag('js', new Date());
-    tag('config', id, {
+    const options = {
       allow_google_signals: false, allow_ad_personalization_signals: false,
       page_location: location.origin + '/',
       page_referrer: document.referrer ? new URL(document.referrer).origin : '',
       cookie_domain: 'none', cookie_expires: 15552000, cookie_update: false
-    });
+    };
+    tag('set', options);
+    tag('js', new Date());
+    tag('config', id, options);
     const script = document.createElement('script');
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
@@ -57,6 +59,7 @@
     window['ga-disable-' + id] = true;
     for (const name of ['_ga', '_ga_' + id.slice(2)]) {
       document.cookie = name + '=; Max-Age=0; Path=/; Secure';
+      document.cookie = name + '=; Max-Age=0; Path=/; Domain=freelandops.com; Secure';
     }
     if (window.dataLayer) location.reload();
   }
