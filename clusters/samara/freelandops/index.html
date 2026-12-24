@@ -73,6 +73,10 @@
     .about p { margin:16px 0; font-size:18px }
     .about a { font-weight:bold; color:var(--blue); font-size:20px }
     footer { font-size:14px; color:var(--body) }
+    footer { flex-wrap:wrap; gap:12px }
+    #analytics { padding:18px 0; border-bottom:1px solid var(--rule) }
+    button { font:inherit; color:var(--blue); background:white; cursor:pointer; border:none; text-decoration:underline }
+    #analytics button { margin:12px 10px 0 0; padding:6px 14px; border:1px solid; border-radius:6px; text-decoration:none }
     @media(max-width:960px) {
       .grid:not(.delivery) { grid-template-columns:1fr }
       .actions { gap:16px }
@@ -127,6 +131,10 @@
         <img class="art" src="/rack.svg" alt="" width="560" height="440">
       </div>
     </section>
+    <aside id="analytics" class="wrap" aria-label="Optional analytics" hidden>
+      <p>Allow Google Analytics cookies for up to six months? Google would measure visits, referral sources, approximate location, scrolling and email link clicks. We use this to improve the site. You can change your choice in the footer. <a href="https://policies.google.com/technologies/partner-sites" rel="noreferrer">How Google uses data</a></p>
+      <button id="decline">Decline</button><button id="accept">Allow analytics</button>
+    </aside>
     <section id="services" class="wrap">
       <h2>Capacity and purchasing decisions</h2>
       <div class="grid">
@@ -184,6 +192,7 @@
       </div>
     </div>
   </main>
-  <footer class="wrap"><strong>Freeland Ops</strong> Miami, Florida</footer>
+  <footer class="wrap"><strong>Freeland Ops</strong> Miami, Florida <button id="privacy" hidden>Analytics settings</button></footer>
+  <script src="/analytics.js" data-measurement-id="G-30YEK10JDB" defer></script>
 </body>
 </html>

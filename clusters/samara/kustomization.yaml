@@ -15,6 +15,7 @@ configMapGenerator:
     namespace: freelandops
     files:
       - freelandops/index.html
+      - freelandops/analytics.js
       - freelandops/favicon.svg
       - freelandops/favicon.ico
       - freelandops/rack.svg
