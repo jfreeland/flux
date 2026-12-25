@@ -7,8 +7,7 @@ resources:
   - operator.yaml
   - actions.yaml
   - sandbox-verify.yaml
-  # Add after the registration item exists in 1Password. See README.md.
-  # - sandbox-verify-credentials.yaml
+  - sandbox-verify-credentials.yaml
   - changies.yaml
   - sandboxes.yaml
   - mldegrees.yaml
