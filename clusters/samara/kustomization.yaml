@@ -11,8 +11,7 @@ resources:
   - changies.yaml
   - sandboxes.yaml
   - mldegrees.yaml
-  # Add after mldegrees-worker and mldegrees-codex-auth exist in 1Password. See README.md.
-  # - mldegrees-credentials.yaml
+  - mldegrees-credentials.yaml
   - reserved.yaml
   - tunnel.yaml
   - freelandops.yaml
