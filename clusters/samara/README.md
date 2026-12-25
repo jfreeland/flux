@@ -75,3 +75,19 @@ kubectl --context samara -n sandboxes logs job/JOB_NAME -c workers
 Use a Git change setting suspend to true to pause future runs. Let the active job finish before moving the persistent volume. Preserve the queue's normal eligibility, cooldown and review checks.
 
 At 10:00 Eastern the daily batch runs maintenance, discovery, audit, review and patch in order, capped at three jobs per stage. The ten-minute schedule also fires at 10:10 and 10:20 inside the recovery worker's daily window. The minute guard skips those two runs to avoid repeating paid research. The normal review and publication gates remain in force.
+
+## ML Degrees daily pipeline
+
+`mldegrees.yaml` runs ML Degrees' daily page monitor, catalog audit and program discovery sequentially inside a single restricted CronJob (`mldegrees/mldegrees-daily`, `17 7 * * *` UTC, `concurrencyPolicy: Forbid`) using the private `ghcr.io/jfreeland/mldegrees-worker` image. A single-owner `local-path` PVC (`mldegrees-state`) stores the rotating native Codex OAuth session (`/state/codex/auth.json`) and 30 days of rolling evidence (`/state/evidence/`). After audit or discovery runs, the worker triggers one GitHub-hosted `deploy.yml` run via `workflow_dispatch`, keeping Cloudflare credentials off Samara.
+
+**Initial sync and cutover:**
+
+1. Sync `mldegrees.yaml` and `operator.yaml` (`mldegrees` added to `watchNamespace`). Confirm the `mldegrees` namespace, `public-web` NetworkPolicy, `mldegrees-state` PVC and suspended `mldegrees-daily` CronJob exist.
+2. In the `kubernetes` vault, provision two items:
+   - `mldegrees-worker` with `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `GITHUB_DEPLOY_TOKEN` (a fine-grained PAT limited to `jfreeland/mldegrees` with repository Actions read/write).
+   - `mldegrees-codex-auth` with `auth.json` (dedicated native Codex ChatGPT login, seeded once into the PVC).
+3. Uncomment `mldegrees-credentials.yaml` in `kustomization.yaml` and sync. Verify `ghcr`, `mldegrees-worker` and `mldegrees-codex-auth` Secrets exist in `mldegrees` with the expected keys without printing values.
+4. Before un-suspending `mldegrees-daily`, remove `on: schedule` from `monitor-program-pages.yml`, `audit-programs.yml` and `discover-programs.yml` in `jfreeland/mldegrees` (and wait for any in-flight GitHub job to finish) so only one owner rotates the Codex OAuth refresh token.
+5. Set `suspend: false` on `mldegrees-daily` in Git, sync, and verify one run with `kubectl --context samara -n mldegrees get cronjobs,jobs` and `kubectl --context samara -n mldegrees logs job/JOB_NAME -c worker`.
+
+**Rollback:** Set `suspend: true` on `mldegrees-daily` in Git, let any active Job finish, and restore GitHub schedules if returning to GitHub Actions. Preserve `mldegrees-state` when moving the rotating Codex auth state.

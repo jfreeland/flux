@@ -1,0 +1,184 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mldegrees
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: public-web
+  namespace: mldegrees
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 0.0.0.0/8
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 127.0.0.0/8
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.0.0.0/24
+              - 192.0.2.0/24
+              - 192.168.0.0/16
+              - 198.18.0.0/15
+              - 198.51.100.0/24
+              - 203.0.113.0/24
+              - 224.0.0.0/3
+      ports:
+        - {protocol: TCP, port: 80}
+        - {protocol: TCP, port: 443}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mldegrees-state
+  namespace: mldegrees
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: mldegrees-daily
+  namespace: mldegrees
+spec:
+  schedule: "17 7 * * *"
+  timeZone: UTC
+  # Leave suspended until mldegrees-credentials.yaml syncs and GitHub schedules are removed.
+  suspend: true
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 18000
+      ttlSecondsAfterFinished: 604800
+      template:
+        metadata:
+          labels:
+            app: mldegrees-daily
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          terminationGracePeriodSeconds: 120
+          imagePullSecrets:
+            - name: ghcr
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: credentials
+              image: ghcr.io/jfreeland/mldegrees-worker:sha-074d4314d80a4b86441b1409fc70bc43e4aac158
+              imagePullPolicy: IfNotPresent
+              command:
+                - /bin/sh
+                - -ec
+              args:
+                - |
+                  umask 077
+                  mkdir -p /state/codex /state/evidence
+                  test -s /state/codex/auth.json || cp /seed/auth.json /state/codex/auth.json
+                  chmod 600 /state/codex/auth.json
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                  ephemeral-storage: 64Mi
+                limits:
+                  cpu: 250m
+                  memory: 256Mi
+                  ephemeral-storage: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: state
+                  mountPath: /state
+                - name: auth-seed
+                  mountPath: /seed
+                  readOnly: true
+          containers:
+            - name: worker
+              image: ghcr.io/jfreeland/mldegrees-worker:sha-074d4314d80a4b86441b1409fc70bc43e4aac158
+              imagePullPolicy: IfNotPresent
+              command:
+                - node
+                - /opt/mldegrees/scripts/run-daily-pipeline.mjs
+              env:
+                - name: CODEX_AUTH_DIR
+                  value: /state
+                - name: MLDEGREES_EVIDENCE_DIR
+                  value: /state/evidence
+                - name: MLDEGREES_WORK_DIR
+                  value: /tmp/work
+                - name: CHATGPT_MODEL
+                  value: openai/gpt-5.6-luna
+                - name: GITHUB_REPOSITORY
+                  value: jfreeland/mldegrees
+              envFrom:
+                - secretRef:
+                    name: mldegrees-worker
+              resources:
+                requests:
+                  cpu: 250m
+                  memory: 512Mi
+                  ephemeral-storage: 512Mi
+                limits:
+                  cpu: "1"
+                  memory: 4Gi
+                  ephemeral-storage: 4Gi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: state
+                  mountPath: /state
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: state
+              persistentVolumeClaim:
+                claimName: mldegrees-state
+            - name: auth-seed
+              secret:
+                secretName: mldegrees-codex-auth
+                defaultMode: 288
+            - name: tmp
+              emptyDir:
+                sizeLimit: 2Gi
