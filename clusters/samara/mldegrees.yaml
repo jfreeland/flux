@@ -68,8 +68,7 @@ metadata:
 spec:
   schedule: "17 7 * * *"
   timeZone: UTC
-  # Leave suspended until mldegrees-credentials.yaml syncs and GitHub schedules are removed.
-  suspend: true
+  suspend: false
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 600
   successfulJobsHistoryLimit: 3
