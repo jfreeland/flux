@@ -36,4 +36,4 @@ spec:
       authMethod: service-account
       # Keep periodic checks within the service account's API budget.
       pollingInterval: 3600
-      watchNamespace: [sandboxes, changies, prepare, ctic, arc-mldegrees]
+      watchNamespace: [sandboxes, changies, prepare, ctic, arc-mldegrees, arc-sandbox-verify]

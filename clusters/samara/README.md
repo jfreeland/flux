@@ -44,6 +44,21 @@ For each workflow it checks the **first scheduled run on main** since `2026-12-2
 
 Exit codes: `0` all checks passed; `1` a problem or unreadable resource; `2` pending checks or expired evidence with no other problem. A delayed or unfinished run is pending. Let it finish on schedule.
 
+### Sandbox Prices verification
+
+`sandbox-verify.yaml` defines the separate ARC 0.15.1 controller and listener in `arc-sandbox-verify-system`. Its controller watches `arc-sandbox-verify` and uses the shared CRDs installed by the research controller. The `jfreeland/sandboxes` scale set is named `sandbox-verify`. It starts at zero idle runners and permits one ephemeral job pod, capped at 1 CPU, 2 GiB memory and 4 GiB ephemeral storage.
+
+Only trusted `main` verification should target `runs-on: sandbox-verify`. Keep PRs, Docker and database services, publishing and deployment hosted. GitHub runner selection is repo-scoped, not branch-scoped, so review who can change workflows before enabling the runner. The job uses read-only checkout with `persist-credentials: false` and no release credentials or environments. The kubelet uses `sandbox-verify-ghcr` to pull the pinned image. The runner has no Kubernetes API identity, host mounts or Docker access; ARC supplies only its per-runner just-in-time bootstrap configuration. These pods share the production kernel and use the same DNS and public web egress policy as the research jobs.
+
+**Initial sync and start:**
+
+1. Sync the base manifests. Confirm `arc-sandbox-verify-controller` and `onepassword` are Ready in `flux-system` and the `sandbox-verify` HelmRelease is suspended. Confirm `arc-controller` and `ml-research` remain Ready.
+2. In the `kubernetes` vault, provision `samara-sandbox-verify` with a `github_token` field: a fine-grained PAT limited to `jfreeland/sandboxes` with repository Administration read/write. Verify the existing `sandboxes-ghcr` read:packages item still covers the pinned runner image. Enable `sandbox-verify-credentials.yaml` in `kustomization.yaml` and sync. In `arc-sandbox-verify`, confirm the OnePasswordItems synced and the Secrets have the expected types and keys without printing values: `Opaque` with `github_token`, and `kubernetes.io/dockerconfigjson` with `.dockerconfigjson`. If the operator is rate-limited, leave the HelmRelease suspended until both items sync.
+3. Remove `spec.suspend` from the `sandbox-verify` HelmRelease in Git and sync again. Check the listener in `arc-sandbox-verify-system` and the `sandbox-verify` AutoscalingRunnerSet in `arc-sandbox-verify`. Leave the workflow opt-in off until the listener is ready.
+4. In a window without releases, set `SAMARA_SANDBOX_VERIFY=true` in `jfreeland/sandboxes` and dispatch the `release` workflow on `main` with `verify_only=true`. Confirm it used `sandbox-verify` and ran generated-data, invariant and parity checks at the checked-out SHA. The job sets up Node 22, uv and a Python 3.12 environment using writable `RUNNER_TOOL_CACHE`, `RUNNER_TEMP` and `/tmp`. Confirm those paths are writable and no service-account token is mounted. After completion, `kubectl --context samara -n arc-sandbox-verify get autoscalingrunnersets,ephemeralrunners,pods` should show the scale set and no ephemeral runner or job pod. Check the research listener and production headroom before leaving the opt-in enabled.
+
+**Rollback:** Clear `SAMARA_SANDBOX_VERIFY` to route verification back to GitHub-hosted runners, let in-flight jobs finish, and cancel and redispatch any queued self-hosted jobs there. Set `minRunners: 0` and `maxRunners: 0` in Git and verify the runner namespace drains; suspension alone leaves the listener and scale set installed. For removal, remove the scale set HelmRelease first and wait for ARC to unregister it while its controller and registration Secret still exist. Then remove the credential manifests and the Sandbox controller release, followed by its namespaces and the Sandbox entry in the 1Password watch list. Revoke the dedicated token after deregistration.
+
 ## Overdue maintenance
 
 A single CronJob owns the model authentication volume. Flux pins the automation image in sandboxes.yaml. Update that override after verifying any new private worker release. The worker needs the recovery entry point.
