@@ -22,27 +22,11 @@ Samara is a single-node K3s cluster with the default service CIDR and local-path
 
 ## GitHub Actions
 
-`actions.yaml` pins ARC 0.15.1 and watches one runner namespace. The controller and listener live in arc-system. The private repository gets at most one ephemeral runner, with no idle capacity. Only trusted main-branch research may opt in. Keep forks disabled and check repository write access before granting access to another collaborator. Anyone able to change workflows can target the runner by name. Keep deployments, pull requests and Docker jobs on GitHub.
-
-The runner shares the production kernel. Restricted pods, namespace quotas and network policy reduce risk. Kubernetes policy alone cannot guarantee isolation from the local node. Never mount the Docker socket, host paths, production volumes, registry credentials or the registration token in a job. The operator supplies the kubelet's read-only registry Secret. Build `images/research-runner` on amd64 using rootless Podman, push to the private package and update its digest here. Refresh the runner within GitHub's supported update window. Review ARC CRD changes before upgrading the charts.
-
-Create a fine-grained token limited to the target repository with Administration read/write. Store it as `github_token` in the operator's vault, sync as Secret `runner-auth` in arc-mldegrees, and verify the key names without printing the values. Resume the scale set in Git only after that Secret exists. Run the manual smoke workflow before enabling research. Check `kubectl --context samara -n arc-mldegrees get autoscalingrunnersets,pods` for a return to zero. Rotate the token before expiry and recheck the listener.
-
-To roll back, clear `SAMARA_RESEARCH` in the application repository first. Let any active job finish and save its encrypted checkpoint. If a job is still queued, cancel and dispatch a fresh run on main. Set both runner counts to zero in Git to drain. Suspending a HelmRelease alone leaves its installed resources running. Remove the scale set while the controller and registration credential still exist, then remove its Secret reference, controller and namespaces in that order.
-
-### Verify the research rollout
-
-From the repository root, use Bash, `jq`, `kubectl` with the `samara` context and `gh` with read access to the repository's Actions runs, variables and runners:
-
-```sh
-scripts/check-research-runner.sh
-```
-
-The script checks ARC, the two OnePasswordItem `Ready` conditions, sandbox availability and `SAMARA_RESEARCH`. If a worker pod exists, it checks resource limits and security settings. Cleanup is pending while a pod, ephemeral runner or GitHub registration remains. A missing `Ready` condition leaves the item refresh unverified.
-
-For each workflow it checks the **first scheduled run on main** since `2026-12-24T14:15:00Z`. It prints the run link and reports session restore, research, health checks, final session save and GitHub-hosted publication separately. It checks artifact metadata for nonempty evidence (30 days) and the encrypted checkpoint (90 days). It cannot verify artifact contents. It makes read-only requests and never reads Secrets, retrieves logs or downloads artifacts.
-
-Exit codes: `0` all checks passed; `1` a problem or unreadable resource; `2` pending checks or expired evidence with no other problem. A delayed or unfinished run is pending. Let it finish on schedule.
+`actions.yaml` pins the shared ARC controller and runner scale set chart sources.
+The `arc-controller` release installs the CRDs used by Sandbox verification and
+watches only `arc-system`, which has no runner scale sets. Review ARC CRD changes
+before upgrading the charts. The former ML Degrees `ml-research` scale set and
+`arc-mldegrees` namespace were retired after the daily pipeline moved to a CronJob.
 
 ### Sandbox Prices verification
 
@@ -52,10 +36,10 @@ Only trusted `main` verification should target `runs-on: sandbox-verify`. Keep P
 
 **Initial sync and start:**
 
-1. Sync the base manifests. Confirm `arc-sandbox-verify-controller` and `onepassword` are Ready in `flux-system` and the `sandbox-verify` HelmRelease is suspended. Confirm `arc-controller` and `ml-research` remain Ready.
+1. Sync the base manifests. Confirm `arc-controller`, `arc-sandbox-verify-controller` and `onepassword` are Ready in `flux-system` and the `sandbox-verify` HelmRelease is suspended.
 2. In the `kubernetes` vault, provision `samara-sandbox-verify` with a `github_token` field: a fine-grained PAT limited to `jfreeland/sandboxes` with repository Administration read/write. Verify the existing `sandboxes-ghcr` read:packages item still covers the pinned runner image. Enable `sandbox-verify-credentials.yaml` in `kustomization.yaml` and sync. In `arc-sandbox-verify`, confirm the OnePasswordItems synced and the Secrets have the expected types and keys without printing values: `Opaque` with `github_token`, and `kubernetes.io/dockerconfigjson` with `.dockerconfigjson`. If the operator is rate-limited, leave the HelmRelease suspended until both items sync.
 3. Remove `spec.suspend` from the `sandbox-verify` HelmRelease in Git and sync again. Check the listener in `arc-sandbox-verify-system` and the `sandbox-verify` AutoscalingRunnerSet in `arc-sandbox-verify`. Leave the workflow opt-in off until the listener is ready.
-4. In a window without releases, set `SAMARA_SANDBOX_VERIFY=true` in `jfreeland/sandboxes` and dispatch the `release` workflow on `main` with `verify_only=true`. Confirm it used `sandbox-verify` and ran generated-data, invariant and parity checks at the checked-out SHA. The job sets up Node 22, uv and a Python 3.12 environment using writable `RUNNER_TOOL_CACHE`, `RUNNER_TEMP` and `/tmp`. Confirm those paths are writable and no service-account token is mounted. After completion, `kubectl --context samara -n arc-sandbox-verify get autoscalingrunnersets,ephemeralrunners,pods` should show the scale set and no ephemeral runner or job pod. Check the research listener and production headroom before leaving the opt-in enabled.
+4. In a window without releases, set `SAMARA_SANDBOX_VERIFY=true` in `jfreeland/sandboxes` and dispatch the `release` workflow on `main` with `verify_only=true`. Confirm it used `sandbox-verify` and ran generated-data, invariant and parity checks at the checked-out SHA. The job sets up Node 22, uv and a Python 3.12 environment using writable `RUNNER_TOOL_CACHE`, `RUNNER_TEMP` and `/tmp`. Confirm those paths are writable and no service-account token is mounted. After completion, `kubectl --context samara -n arc-sandbox-verify get autoscalingrunnersets,ephemeralrunners,pods` should show the scale set and no ephemeral runner or job pod. Check production headroom before leaving the opt-in enabled.
 
 **Rollback:** Clear `SAMARA_SANDBOX_VERIFY` to route verification back to GitHub-hosted runners, let in-flight jobs finish, and cancel and redispatch any queued self-hosted jobs there. Set `minRunners: 0` and `maxRunners: 0` in Git and verify the runner namespace drains; suspension alone leaves the listener and scale set installed. For removal, remove the scale set HelmRelease first and wait for ARC to unregister it while its controller and registration Secret still exist. Then remove the credential manifests and the Sandbox controller release, followed by its namespaces and the Sandbox entry in the 1Password watch list. Revoke the dedicated token after deregistration.
 
@@ -90,4 +74,4 @@ At 10:00 Eastern the daily batch runs maintenance, discovery, audit, review and 
 4. Before un-suspending `mldegrees-daily`, remove `on: schedule` from `monitor-program-pages.yml`, `audit-programs.yml` and `discover-programs.yml` in `jfreeland/mldegrees` (and wait for any in-flight GitHub job to finish) so only one owner rotates the Codex OAuth refresh token.
 5. Set `suspend: false` on `mldegrees-daily` in Git, sync, and verify one run with `kubectl --context samara -n mldegrees get cronjobs,jobs` and `kubectl --context samara -n mldegrees logs job/JOB_NAME -c worker`.
 
-**Rollback:** Set `suspend: true` on `mldegrees-daily` in Git, let any active Job finish, and restore GitHub schedules if returning to GitHub Actions. Preserve `mldegrees-state` when moving the rotating Codex auth state.
+**Rollback:** Set `suspend: true` on `mldegrees-daily` in Git and let any active Job finish before using the GitHub-hosted manual workflows. Preserve `mldegrees-state` when moving the rotating Codex auth state and give only one worker ownership of that login. Restore GitHub schedules only if rolling back the daily CronJob permanently.

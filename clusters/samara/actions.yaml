@@ -5,84 +5,6 @@ metadata:
   labels:
     pod-security.kubernetes.io/enforce: restricted
 ---
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: arc-mldegrees
-  labels:
-    pod-security.kubernetes.io/enforce: restricted
----
-# Existing account-level read:packages credential. Only the kubelet uses it.
-apiVersion: onepassword.com/v1
-kind: OnePasswordItem
-metadata:
-  name: ghcr
-  namespace: arc-mldegrees
-spec:
-  itemPath: vaults/kubernetes/items/sandboxes-ghcr
-type: kubernetes.io/dockerconfigjson
----
-apiVersion: onepassword.com/v1
-kind: OnePasswordItem
-metadata:
-  name: runner-auth
-  namespace: arc-mldegrees
-spec:
-  itemPath: vaults/kubernetes/items/samara-ml-research
----
-# The listener runs with the controller. Only ephemeral job pods run here.
-apiVersion: v1
-kind: ResourceQuota
-metadata:
-  name: research
-  namespace: arc-mldegrees
-spec:
-  hard:
-    pods: "1"
-    limits.cpu: "1"
-    limits.memory: 3Gi
-    limits.ephemeral-storage: 4Gi
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: public-web
-  namespace: arc-mldegrees
-spec:
-  podSelector: {}
-  policyTypes: [Ingress, Egress]
-  egress:
-    - to:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: kube-system
-          podSelector:
-            matchLabels:
-              k8s-app: kube-dns
-      ports:
-        - {protocol: UDP, port: 53}
-        - {protocol: TCP, port: 53}
-    - to:
-        - ipBlock:
-            cidr: 0.0.0.0/0
-            except:
-              - 0.0.0.0/8
-              - 10.0.0.0/8
-              - 100.64.0.0/10
-              - 127.0.0.0/8
-              - 169.254.0.0/16
-              - 172.16.0.0/12
-              - 192.0.0.0/24
-              - 192.0.2.0/24
-              - 192.168.0.0/16
-              - 198.18.0.0/15
-              - 198.51.100.0/24
-              - 203.0.113.0/24
-              - 224.0.0.0/3
-      ports:
-        - {protocol: TCP, port: 80}
-        - {protocol: TCP, port: 443}
----
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -123,7 +45,8 @@ spec:
     crds: Create
   values:
     flags:
-      watchSingleNamespace: arc-mldegrees
+      # Retained to install the shared CRDs for Sandbox verification.
+      watchSingleNamespace: arc-system
       logLevel: info
     serviceAccount:
       name: arc-manager
