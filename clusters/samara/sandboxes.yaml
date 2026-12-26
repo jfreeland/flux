@@ -34,7 +34,7 @@ spec:
     name: sandboxes
   images:
     - name: ghcr.io/jfreeland/sandboxes-automation
-      newTag: sha-8c9c04ecee4fb3faed03487cefca81d6280b94a4
+      newTag: sha-642113296cb2776995567b83914e02765cc1f060
   patches:
     - target:
         kind: HelmRelease
